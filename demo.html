@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Records API – CRCE</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0c14;
+    --surface: #111420;
+    --card: #161a28;
+    --border: #252a40;
+    --accent: #4f8ef7;
+    --green: #3dd68c;
+    --red: #f75f5f;
+    --yellow: #f7c94f;
+    --text: #e8ecf4;
+    --muted: #7a82a0;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Sora', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-badge {
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1.5px;
+  }
+  header h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  header p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .base-url {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: #0d1120;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 20px 0;
+    align-items: start;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar { position: sticky; top: 20px; }
+  .sidebar h3 {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding: 0 8px;
+  }
+  .endpoint-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: background .15s;
+    margin-bottom: 4px;
+  }
+  .endpoint-btn:hover { background: var(--card); }
+  .endpoint-btn.active { background: var(--card); border: 1px solid var(--border); }
+  .method-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    min-width: 52px;
+    text-align: center;
+    letter-spacing: .5px;
+  }
+  .GET    { background: #0d2d1a; color: var(--green); }
+  .POST   { background: #0d1e3a; color: var(--accent); }
+  .PATCH  { background: #2e2209; color: var(--yellow); }
+  .DELETE { background: #2e0e0e; color: var(--red); }
+  .endpoint-path {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  /* ── Main panel ── */
+  .main { padding-left: 32px; }
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .panel.active { display: flex; }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .panel-title { font-size: 20px; font-weight: 800; }
+  .panel-desc  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Form card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 14px;
+    text-transform: uppercase;
+  }
+  .card label:first-child { margin-top: 0; }
+  .card input, .card select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 7px;
+    outline: none;
+    transition: border .15s;
+  }
+  .card input:focus, .card select:focus { border-color: var(--accent); }
+  .card input::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    margin-top: 16px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-get    { background: #1a4a2e; color: var(--green); border: 1px solid #2a6a40; }
+  .btn-post   { background: #1a2e50; color: var(--accent); border: 1px solid #2a4a70; }
+  .btn-patch  { background: #3d2e10; color: var(--yellow); border: 1px solid #5a4020; }
+  .btn-delete { background: #3d1414; color: var(--red); border: 1px solid #5a2020; }
+
+  /* ── Response ── */
+  .response-box {
+    background: #070910;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .response-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #0d0f18;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status-dot.ok  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.err { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+  pre {
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    color: #a8c0f0;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-weight: 400;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid #1c2030; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #13172200; }
+  .year-pill {
+    display: inline-block;
+    background: #1c2a1c;
+    color: var(--green);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .branch-chip {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .id-num { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-badge">CRCE · CSE</div>
+  </div>
+  <div>
+    <h1>Student Records API</h1>
+    <p>Fr. Conceicao Rodrigues College of Engineering</p>
+  </div>
+  <div class="base-url">http://localhost:3000</div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <h3>Endpoints</h3>
+    <button class="endpoint-btn active" onclick="show('getAll', this)">
+      <span class="method-badge GET">GET</span>
+      <span class="endpoint-path">/students</span>
+    </button>
+    <button class="endpoint-btn" onclick="show('getOne', this)">
+      <span class="method-badge GET">GET</span>
+      <span class="endpoint-path">/students/:id</span>
+    </button>
+    <button class="endpoint-btn" onclick="show('post', this)">
+      <span class="method-badge POST">POST</span>
+      <span class="endpoint-path">/students</span>
+    </button>
+    <button class="endpoint-btn" onclick="show('patch', this)">
+      <span class="method-badge PATCH">PATCH</span>
+      <span class="endpoint-path">/students/:id</span>
+    </button>
+    <button class="endpoint-btn" onclick="show('del', this)">
+      <span class="method-badge DELETE">DELETE</span>
+      <span class="endpoint-path">/students/:id</span>
+    </button>
+  </nav>
+
+  <!-- Main panels -->
+  <div class="main">
+
+    <!-- GET ALL -->
+    <div id="panel-getAll" class="panel active">
+      <div>
+        <div class="panel-header">
+          <span class="method-badge GET" style="font-size:13px;padding:5px 12px;">GET</span>
+          <span class="panel-title">/students</span>
+        </div>
+        <p class="panel-desc">Retrieve all student records.</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="tableWrap">
+          <table id="studentsTable"><thead><tr>
+            <th>#</th><th>ID</th><th>Name</th><th>Branch</th><th>Year</th>
+          </tr></thead><tbody id="studentsBody"></tbody></table>
+        </div>
+        <button class="btn btn-get" onclick="getAllStudents()">↻ Refresh</button>
+      </div>
+      <div class="response-box">
+        <div class="response-header"><div class="status-dot" id="dot-getAll"></div><span id="status-getAll">–</span></div>
+        <pre id="res-getAll">// Click Refresh to fetch</pre>
+      </div>
+    </div>
+
+    <!-- GET ONE -->
+    <div id="panel-getOne" class="panel">
+      <div>
+        <div class="panel-header">
+          <span class="method-badge GET" style="font-size:13px;padding:5px 12px;">GET</span>
+          <span class="panel-title">/students/:id</span>
+        </div>
+        <p class="panel-desc">Fetch a single student by ID.</p>
+      </div>
+      <div class="card">
+        <label>Student ID</label>
+        <input id="getOneId" type="number" placeholder="e.g. 1" min="1"/>
+        <button class="btn btn-get" onclick="getStudent()">Send Request</button>
+      </div>
+      <div class="response-box">
+        <div class="response-header"><div class="status-dot" id="dot-getOne"></div><span id="status-getOne">–</span></div>
+        <pre id="res-getOne">// Response will appear here</pre>
+      </div>
+    </div>
+
+    <!-- POST -->
+    <div id="panel-post" class="panel">
+      <div>
+        <div class="panel-header">
+          <span class="method-badge POST" style="font-size:13px;padding:5px 12px;">POST</span>
+          <span class="panel-title">/students</span>
+        </div>
+        <p class="panel-desc">Add a new student record.</p>
+      </div>
+      <div class="card">
+        <label>Name</label>
+        <input id="postName" placeholder="Full name"/>
+        <label>Branch</label>
+        <select id="postBranch">
+          <option value="">Select branch…</option>
+          <option>Computer Engineering</option>
+          <option>IT</option>
+          <option>Electronics</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+        </select>
+        <label>Year</label>
+        <select id="postYear">
+          <option value="">Select year…</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+        <button class="btn btn-post" onclick="createStudent()">+ Add Student</button>
+      </div>
+      <div class="response-box">
+        <div class="response-header"><div class="status-dot" id="dot-post"></div><span id="status-post">–</span></div>
+        <pre id="res-post">// Response will appear here</pre>
+      </div>
+    </div>
+
+    <!-- PATCH -->
+    <div id="panel-patch" class="panel">
+      <div>
+        <div class="panel-header">
+          <span class="method-badge PATCH" style="font-size:13px;padding:5px 12px;">PATCH</span>
+          <span class="panel-title">/students/:id</span>
+        </div>
+        <p class="panel-desc">Update one or more fields of an existing student.</p>
+      </div>
+      <div class="card">
+        <label>Student ID</label>
+        <input id="patchId" type="number" placeholder="e.g. 2" min="1"/>
+        <label>New Name <span style="color:var(--muted);font-size:10px">(optional)</span></label>
+        <input id="patchName" placeholder="Leave blank to keep"/>
+        <label>New Branch <span style="color:var(--muted);font-size:10px">(optional)</span></label>
+        <select id="patchBranch">
+          <option value="">Keep current</option>
+          <option>Computer Engineering</option>
+          <option>IT</option>
+          <option>Electronics</option>
+          <option>Mechanical</option>
+          <option>Civil</option>
+        </select>
+        <label>New Year <span style="color:var(--muted);font-size:10px">(optional)</span></label>
+        <select id="patchYear">
+          <option value="">Keep current</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+        <button class="btn btn-patch" onclick="updateStudent()">Update Student</button>
+      </div>
+      <div class="response-box">
+        <div class="response-header"><div class="status-dot" id="dot-patch"></div><span id="status-patch">–</span></div>
+        <pre id="res-patch">// Response will appear here</pre>
+      </div>
+    </div>
+
+    <!-- DELETE -->
+    <div id="panel-del" class="panel">
+      <div>
+        <div class="panel-header">
+          <span class="method-badge DELETE" style="font-size:13px;padding:5px 12px;">DELETE</span>
+          <span class="panel-title">/students/:id</span>
+        </div>
+        <p class="panel-desc">Remove a student record permanently.</p>
+      </div>
+      <div class="card">
+        <label>Student ID</label>
+        <input id="delId" type="number" placeholder="e.g. 3" min="1"/>
+        <button class="btn btn-delete" onclick="deleteStudent()">Delete Student</button>
+      </div>
+      <div class="response-box">
+        <div class="response-header"><div class="status-dot" id="dot-del"></div><span id="status-del">–</span></div>
+        <pre id="res-del">// Response will appear here</pre>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ── In-memory DB (mirrors server.js) ────────────────────────────────────────
+let students = [
+  { id:1, name:"Aryan Mehta",   branch:"Computer Engineering", year:2 },
+  { id:2, name:"Priya Sharma",  branch:"Electronics",          year:3 },
+  { id:3, name:"Rohan Desai",   branch:"Mechanical",           year:1 },
+  { id:4, name:"Sneha Patil",   branch:"Computer Engineering", year:4 },
+  { id:5, name:"Karan Joshi",   branch:"Civil",                year:2 },
+  { id:6, name:"Aisha Khan",    branch:"IT",                   year:3 },
+];
+let nextId = 7;
+
+// ── Panel switching ──────────────────────────────────────────────────────────
+function show(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.endpoint-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'getAll') getAllStudents();
+}
+
+// ── Response display ─────────────────────────────────────────────────────────
+function showRes(id, code, data) {
+  const dot = document.getElementById('dot-' + id);
+  const status = document.getElementById('status-' + id);
+  const pre = document.getElementById('res-' + id);
+  const ok = code >= 200 && code < 300;
+  dot.className = 'status-dot ' + (ok ? 'ok' : 'err');
+  status.textContent = code + ' ' + (ok ? 'OK' : 'Error');
+  pre.textContent = JSON.stringify(data, null, 2);
+}
+
+// ── Table render ──────────────────────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('studentsBody');
+  tbody.innerHTML = students.map((s, i) => `
+    <tr>
+      <td class="id-num">${i + 1}</td>
+      <td class="id-num">${s.id}</td>
+      <td><strong>${s.name}</strong></td>
+      <td><span class="branch-chip">${s.branch}</span></td>
+      <td><span class="year-pill">Year ${s.year}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ── CRUD operations (client-side simulation) ──────────────────────────────────
+function getAllStudents() {
+  renderTable();
+  showRes('getAll', 200, { success: true, count: students.length, data: students });
+}
+
+function getStudent() {
+  const id = parseInt(document.getElementById('getOneId').value);
+  if (!id) return showRes('getOne', 400, { success:false, message:'Please enter an ID.' });
+  const s = students.find(x => x.id === id);
+  if (!s) return showRes('getOne', 404, { success:false, message:`Student with id ${id} not found.` });
+  showRes('getOne', 200, { success:true, data:s });
+}
+
+function createStudent() {
+  const name   = document.getElementById('postName').value.trim();
+  const branch = document.getElementById('postBranch').value;
+  const year   = document.getElementById('postYear').value;
+  if (!name || !branch || !year)
+    return showRes('post', 400, { success:false, message:'name, branch, and year are required.' });
+  const student = { id: nextId++, name, branch, year: parseInt(year) };
+  students.push(student);
+  showRes('post', 201, { success:true, message:'Student created.', data:student });
+  document.getElementById('postName').value = '';
+  document.getElementById('postBranch').value = '';
+  document.getElementById('postYear').value = '';
+}
+
+function updateStudent() {
+  const id = parseInt(document.getElementById('patchId').value);
+  if (!id) return showRes('patch', 400, { success:false, message:'Please enter an ID.' });
+  const s = students.find(x => x.id === id);
+  if (!s) return showRes('patch', 404, { success:false, message:`Student with id ${id} not found.` });
+  const name   = document.getElementById('patchName').value.trim();
+  const branch = document.getElementById('patchBranch').value;
+  const year   = document.getElementById('patchYear').value;
+  if (name)   s.name   = name;
+  if (branch) s.branch = branch;
+  if (year)   s.year   = parseInt(year);
+  showRes('patch', 200, { success:true, message:'Student updated.', data:s });
+}
+
+function deleteStudent() {
+  const id = parseInt(document.getElementById('delId').value);
+  if (!id) return showRes('del', 400, { success:false, message:'Please enter an ID.' });
+  const idx = students.findIndex(x => x.id === id);
+  if (idx === -1) return showRes('del', 404, { success:false, message:`Student with id ${id} not found.` });
+  const deleted = students.splice(idx, 1)[0];
+  showRes('del', 200, { success:true, message:'Student deleted.', data:deleted });
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+getAllStudents();
+</script>
+</body>
+</html>
